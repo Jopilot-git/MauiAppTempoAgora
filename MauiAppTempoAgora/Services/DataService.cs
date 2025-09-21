@@ -16,43 +16,69 @@ namespace MauiAppTempoAgora.Services
 
             using (HttpClient client = new HttpClient()) 
             {
-                HttpResponseMessage resp = await client.GetAsync(url);
+                // Try/Catch para tratamento de conexão com a internet
 
-                if (resp.IsSuccessStatusCode) 
+                // inicia o Try
+
+                try
                 {
-                    string json = await resp.Content.ReadAsStringAsync();
-                    
-                    var rascunho = JObject.Parse(json);
+                    HttpResponseMessage resp = await client.GetAsync(url);
 
-                    DateTime time = new();
-                    DateTime sunrise = time.AddSeconds((double)rascunho["sys"]["sunrise"]).ToLocalTime();
-                    DateTime sunset = time.AddSeconds((double)rascunho["sys"]["sunset"]).ToLocalTime();
-
-                    t = new()
+                    if (resp.IsSuccessStatusCode)
                     {
-                        lat = (double)rascunho["coord"]["lat"],
-                        lon = (double)rascunho["coord"]["lon"],
-                        description = (string)rascunho["weather"][0]["description"],
-                        main = (string) rascunho ["weather"][0]["main"],
-                        temp_min = (double)rascunho["main"]["temp_min"],
-                        temp_max = (double)rascunho["main"]["temp_max"],
-                        speed = (double)rascunho["wind"]["speed"],
-                        sunrise = sunrise.ToString("HH:mm"),
-                        sunset = sunset.ToString("HH:mm"),
-                        visibility = (int)rascunho["visibility"],
+                        string json = await resp.Content.ReadAsStringAsync();
 
 
-                    }; //Fecha objeto do tempo
-                
-                } // Fecha o If se o Status do servidor foi de sucesso
+                        var rascunho = JObject.Parse(json);
+
+                        DateTime time = new();
+                        DateTime sunrise = time.AddSeconds((double)rascunho["sys"]["sunrise"]).ToLocalTime();
+                        DateTime sunset = time.AddSeconds((double)rascunho["sys"]["sunset"]).ToLocalTime();
+
+                        t = new()
+                        {
+                            lat = (double)rascunho["coord"]["lat"],
+                            lon = (double)rascunho["coord"]["lon"],
+                            description = (string)rascunho["weather"][0]["description"],
+                            main = (string)rascunho["weather"][0]["main"],
+                            temp_min = (double)rascunho["main"]["temp_min"],
+                            temp_max = (double)rascunho["main"]["temp_max"],
+                            speed = (double)rascunho["wind"]["speed"],
+                            sunrise = sunrise.ToString("HH:mm"),
+                            sunset = sunset.ToString("HH:mm"),
+                            visibility = (int)rascunho["visibility"],
 
 
+                        }; //Fecha objeto do tempo
+
+                    }// Fecha o If se o Status do servidor foi de sucesso
+
+                    //verifica se a cidade não foi encontrada
+
+                    if (resp.StatusCode == System.Net.HttpStatusCode.NotFound)
+                    {
+                        await Application.Current.MainPage.DisplayAlert("Aviso", "A cidade não foi encontrada.", "OK");
+
+                    }
+                    
+                }
+
+                catch (HttpRequestException)
+                {
+                    await DisplayAlert("Ops", "Sem conxão com a internet", "Ok");
+
+                } // Fecha o Catch
 
 
             } // Fecha laço using
-
+            
             return t;
         
+        }
+
+        private static async Task DisplayAlert(string v1, object message, string v2)
+        {
+            throw new NotImplementedException();
         }
     }
 }
