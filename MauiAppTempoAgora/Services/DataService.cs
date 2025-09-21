@@ -18,8 +18,7 @@ namespace MauiAppTempoAgora.Services
             {
                 // Try/Catch para tratamento de conexão com a internet
 
-                // inicia o Try
-
+                
                 try
                 {
                     HttpResponseMessage resp = await client.GetAsync(url);
@@ -65,7 +64,7 @@ namespace MauiAppTempoAgora.Services
 
                 catch (HttpRequestException)
                 {
-                    await DisplayAlert("Ops", "Sem conxão com a internet", "Ok");
+                    await Application.Current.MainPage.DisplayAlert("Ops", "Sem conxão com a internet", "Ok");
 
                 } // Fecha o Catch
 
